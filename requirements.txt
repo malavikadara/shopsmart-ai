@@ -1,0 +1,7 @@
+Django
+djangorestframework
+djangorestframework-simplejwt
+psycopg2
+drf-spectacular
+corsheaders
+django_filters
