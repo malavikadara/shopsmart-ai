@@ -16,7 +16,30 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiResponse
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
 
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        token["username"] = user.username
+        token["is_staff"] = user.is_staff
+        token["is_superuser"] = user.is_superuser
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        data["user"] = {
+            "id": self.user.id,
+            "username": self.user.username,
+            "is_staff": self.user.is_staff,
+            "is_superuser": self.user.is_superuser,
+        }
+        return data
+
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
 
 
 @extend_schema(
@@ -75,7 +98,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         queryset = Order.objects.prefetch_related("items__product").order_by("-created_at")
-        if user.is_staff:
+        if user.is_staff or user.is_superuser:
             return queryset
         return queryset.filter(customer=user)
 
@@ -132,7 +155,7 @@ class ReturnViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         queryset = ReturnRequest.objects.select_related("order_item__order")
-        if user.is_staff:
+        if user.is_staff or user.is_superuser:
             return queryset
         return queryset.filter(customer=user)
 
@@ -147,8 +170,8 @@ class ReturnViewSet(viewsets.ModelViewSet):
             order_date = order_date.date()
         if order_date < timezone.now().date() - timedelta(days=30):
             raise ValidationError("Return window has expired (30 days).")
-        if item.returns.filter(status__in=["REQUESTED", "APPROVED", "REFUNDED"]).exists():
-            raise ValidationError("A return request already exists for this item.")
+        if item.returns.exists():
+            raise ValidationError("This product has already been submitted for return and is not eligible for another return.")
 
         serializer.save(customer=self.request.user)
 

@@ -28,7 +28,11 @@ export default function Returns() {
       await api.patch(`/returns/${returnId}/`, { status: newStatus });
       fetchReturns();
     } catch (err) {
-      alert(err.response?.data?.detail || 'Failed to update return status.');
+      const errorMsg =
+        err.response?.data?.status?.[0] ||
+        err.response?.data?.detail ||
+        'Failed to update return status.';
+      alert(errorMsg);
     }
   };
 

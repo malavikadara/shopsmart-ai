@@ -1,8 +1,7 @@
 from rest_framework.routers import DefaultRouter
 from django.urls import path,include
-from .views import CategoryViewSet, OrderViewSet, ProductViewSet, RegisterView, health, ReturnViewSet
+from .views import CategoryViewSet, OrderViewSet, ProductViewSet, RegisterView, health, ReturnViewSet, CustomTokenObtainPairView
 from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
     TokenRefreshView,
 )
 from drf_spectacular.views import (
@@ -23,7 +22,7 @@ urlpatterns = [
     path("", include(router.urls)),
      path(
         "api/auth/login/",
-        TokenObtainPairView.as_view(),
+        CustomTokenObtainPairView.as_view(),
         name="token_obtain_pair",
     ),
 
