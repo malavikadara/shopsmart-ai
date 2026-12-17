@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { Plus, Edit2, Trash2, ShoppingCart, X, Settings } from 'lucide-react';
+import CustomerSupport from './CustomerSupport';
 
 export default function Products({ onAddToCart }) {
   const { isAdmin } = useAuth();
@@ -396,6 +397,7 @@ export default function Products({ onAddToCart }) {
           </div>
         </div>
       )}
+      <CustomerSupport />
     </div>
   );
 }

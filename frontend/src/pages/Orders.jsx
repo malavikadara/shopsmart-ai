@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { RotateCcw, MapPin, XCircle, Edit3, X } from 'lucide-react';
+import CustomerSupport from './CustomerSupport';
 
 export default function Orders() {
   const { isAdmin } = useAuth();
@@ -155,6 +156,7 @@ export default function Orders() {
           ))}
         </div>
       )}
+      <CustomerSupport />
     </div>
   );
 }

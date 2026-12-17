@@ -5,3 +5,6 @@ psycopg2
 drf-spectacular
 corsheaders
 django_filters
+
+langchain
+pgvector
